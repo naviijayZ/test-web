@@ -1,13 +1,245 @@
-<!DOCTYPE html>
+<!DOCTYPE HTML>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>My Simple Web Page</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Greenhouse</title>
+  <style>
+    :root {
+      --bg-color: #121212;
+      --card-bg: #1e1e1e;
+      --accent: #00e676;
+      --danger: #ff5252;
+      --warn: #ffab40;
+      --text-main: #e0e0e0;
+      --text-muted: #a0a0a0;
+      --shadow: 0 4px 20px rgba(0,0,0,0.5);
+    }
+    
+    body {
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      margin: 0;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    h1 { margin-bottom: 10px; font-weight: 300; letter-spacing: 1px; text-transform: uppercase; color: var(--accent); }
+    h3 { margin: 0 0 15px 0; border-bottom: 1px solid #333; padding-bottom: 10px; font-size: 1.1rem; color: var(--text-muted); }
+
+    /* Grid Layout */
+    .container {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 20px;
+      width: 100%;
+      max-width: 1000px;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border-radius: 15px;
+      padding: 20px;
+      box-shadow: var(--shadow);
+      transition: transform 0.2s;
+    }
+
+    /* Sensor Data Styling */
+    .sensor-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+    .sensor-item { background: #252525; padding: 15px; border-radius: 10px; text-align: center; }
+    .sensor-val { font-size: 2rem; font-weight: bold; display: block; margin: 5px 0; color: #fff; }
+    .sensor-unit { font-size: 0.9rem; color: var(--text-muted); }
+    .sensor-label { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px; color: var(--accent); }
+
+    /* Mode Switcher */
+    .mode-container { display: flex; align-items: center; justify-content: space-between; background: #2a2a2a; padding: 15px; border-radius: 10px; margin-bottom: 15px; }
+    .status-badge { padding: 5px 12px; border-radius: 20px; font-size: 0.8rem; font-weight: bold; }
+    .status-auto { background: rgba(0, 230, 118, 0.2); color: var(--accent); }
+    .status-manual { background: rgba(255, 171, 64, 0.2); color: var(--warn); }
+
+    /* Inputs */
+    .input-group { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
+    input[type=number] { background: #333; border: 1px solid #444; color: white; padding: 8px; border-radius: 5px; width: 60px; text-align: center; font-size: 1rem; }
+    .btn-save { width: 100%; background: var(--accent); color: #000; border: none; padding: 10px; border-radius: 5px; font-weight: bold; cursor: pointer; transition: 0.3s; }
+    .btn-save:hover { opacity: 0.9; transform: translateY(-2px); }
+
+    /* Relay Buttons */
+    .relay-btn {
+      width: 100%;
+      background: #333;
+      border: 2px solid #333;
+      color: var(--text-muted);
+      padding: 15px;
+      margin-bottom: 10px;
+      border-radius: 10px;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: all 0.3s;
+    }
+    
+    .relay-btn.active { border-color: var(--accent); background: rgba(0, 230, 118, 0.1); color: #fff; }
+    .relay-btn .dot { height: 10px; width: 10px; background-color: #555; border-radius: 50%; display: inline-block; box-shadow: 0 0 5px rgba(0,0,0,0.5); }
+    .relay-btn.active .dot { background-color: var(--accent); box-shadow: 0 0 10px var(--accent); }
+    
+    /* Disabled State for Auto Mode */
+    .disabled-controls { opacity: 0.5; pointer-events: none; }
+
+    /* Footer */
+    .footer { margin-top: 30px; font-size: 0.8rem; color: #555; }
+  </style>
 </head>
 <body>
-    <h1>Welcome to My Page</h1>
-    <p>This is a paragraph of text on my simple web page.</p>
-    <p>Here's another paragraph with some <strong>important</strong> text.</p>
+
+  <h1>Greenhouse monitoring system - Group number 06</h1>
+
+  <div class="container">
+    
+    <div class="card">
+      <h3>Live Monitor</h3>
+      <div class="sensor-grid">
+        <div class="sensor-item">
+          <span class="sensor-label">Temperature</span>
+          <span id="temp" class="sensor-val">--</span>
+          <span class="sensor-unit">&deg;C</span>
+        </div>
+        <div class="sensor-item">
+          <span class="sensor-label">Humidity</span>
+          <span id="hum" class="sensor-val">--</span>
+          <span class="sensor-unit">%</span>
+        </div>
+        <div class="sensor-item">
+          <span class="sensor-label">Water Level</span>
+          <span id="dist" class="sensor-val">--</span>
+          <span class="sensor-unit">CM</span>
+          <div style="margin-top:8px; font-size:0.9rem; color:var(--text-muted);">
+            <span>Fill: </span><span id="water_pct">--%</span>
+          </div>
+        </div>
+        <div class="sensor-item">
+          <span class="sensor-label">Tank</span>
+          <span id="tank_status" class="sensor-val" style="font-size: 1.2rem; margin-top:12px">--</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Temperature and Humidity Configuration</h3>
+      
+      <div class="mode-container">
+        <span>Operation Mode</span>
+        <span id="mode-badge" class="status-badge status-auto">AUTO</span>
+      </div>
+      <button id="btn-mode" class="btn-save" style="background:#444; color:#fff; margin-bottom:20px;" onclick="toggleMode()">Switch to Manual Mode</button>
+
+      <div class="input-group">
+        <span>Trigger Temp (>):</span>
+        <input type="number" id="input-temp" value="32">
+      </div>
+      <div class="input-group">
+        <span>Trigger Hum (<):</span>
+        <input type="number" id="input-hum" value="90">
+      </div>
+      <button class="btn-save" onclick="updateSettings()">Save values</button>
+    </div>
+
+    <div class="card">
+      <h3>Device Control</h3>
+      <div id="relay-controls" class="disabled-controls">
+        <button id="btn-r1" class="relay-btn" onclick="toggleRelay(1)">
+          <span>Fan / Cooling (R1)</span> <span class="dot"></span>
+        </button>
+        <button id="btn-r2" class="relay-btn" onclick="toggleRelay(2)">
+          <span>Misting System (R2)</span> <span class="dot"></span>
+        </button>
+        <button id="btn-r3" class="relay-btn" onclick="toggleRelay(3)">
+          <span>Water Pump (R3)</span> <span class="dot"></span>
+        </button>
+      </div>
+      <p style="font-size:0.8rem; color:#666; text-align:center; margin-top:10px;">
+        * Manual controls only active when Mode is MANUAL
+      </p>
+    </div>
+
+  </div>
+
+  <div class="footer">ESP32 System &bull; IP: <span id="ip-addr">Loading...</span></div>
+
+<script>
+  let isAuto = true;
+
+  function updateData() {
+    fetch('/data').then(response => response.json()).then(data => {
+      // Update Sensors
+      document.getElementById('temp').innerText = data.temp.toFixed(1);
+      document.getElementById('hum').innerText = data.hum.toFixed(1);
+      document.getElementById('dist').innerText = data.dist.toFixed(0);
+      document.getElementById('water_pct').innerText = data.waterPercent.toFixed(0) + "%";
+      
+      const tank = document.getElementById('tank_status');
+      if(data.water) { tank.innerText = "OK"; tank.style.color = "#00e676"; }
+      else { tank.innerText = "EMPTY"; tank.style.color = "#ff5252"; }
+
+      // Update Relays Visuals
+      updateRelayBtn('btn-r1', data.r1);
+      updateRelayBtn('btn-r2', data.r2);
+      updateRelayBtn('btn-r3', data.r3);
+
+      // Update Mode UI
+      isAuto = data.auto;
+      const badge = document.getElementById('mode-badge');
+      const modeBtn = document.getElementById('btn-mode');
+      const relayPanel = document.getElementById('relay-controls');
+
+      if(isAuto) {
+        badge.innerText = "AUTO";
+        badge.className = "status-badge status-auto";
+        modeBtn.innerText = "Switch to MANUAL";
+        relayPanel.className = "disabled-controls"; // Fade out controls
+      } else {
+        badge.innerText = "MANUAL";
+        badge.className = "status-badge status-manual";
+        modeBtn.innerText = "Switch to AUTO";
+        relayPanel.className = ""; // Enable controls
+      }
+
+      // Sync Inputs only if not focused
+      if(document.activeElement.tagName !== "INPUT") {
+          document.getElementById('input-temp').value = data.confTemp;
+          document.getElementById('input-hum').value = data.confHum;
+      }
+      
+      // Update IP in footer
+      document.getElementById('ip-addr').innerText = window.location.hostname;
+    }).catch(err => {
+      console.log("Fetch /data failed", err);
+    });
+  }
+
+  function updateRelayBtn(id, state) {
+    const btn = document.getElementById(id);
+    if(state) { btn.classList.add('active'); } 
+    else { btn.classList.remove('active'); }
+  }
+
+  function toggleMode() { fetch('/set?toggleMode=1').then(updateData); }
+  function toggleRelay(r) { fetch('/set?toggleRelay='+r).then(updateData); }
+  
+  function updateSettings() {
+    const t = document.getElementById('input-temp').value;
+    const h = document.getElementById('input-hum').value;
+    fetch('/set?setTemp='+t+'&setHum='+h).then(() => {
+        alert("Thresholds Saved!");
+        updateData();
+    });
+  }
+
+  setInterval(updateData, 2000); 
+  window.onload = updateData;
+</script>
 </body>
 </html>
